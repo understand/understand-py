@@ -26,6 +26,15 @@ def _parse_bool(value: Optional[str], default: bool) -> bool:
     return default
 
 
+def _parse_int(value: Optional[str], default: int) -> int:
+    if value is None:
+        return default
+    try:
+        return max(int(value.strip()), 0)
+    except ValueError:
+        return default
+
+
 def _parse_csv(value: Optional[str], default: Sequence[str]) -> Tuple[str, ...]:
     if value is None:
         return tuple(default)
@@ -49,6 +58,10 @@ class UnderstandConfig:
     ignored_logs: Tuple[str, ...] = ()
     log_filter: Optional[Callable[[str, object, object], bool]] = None
     timeout: float = 5.0
+    # sync handler: extra attempts after a temporary failure (429, 5xx, network error, timeout)
+    retries: int = 2
+    retry_backoff: float = 0.5
+    retry_max_delay: float = 2.0
     stack_trace_limit: int = 100
     ssl_ca_bundle: Optional[str] = None
 
@@ -79,4 +92,5 @@ class UnderstandConfig:
                 DEFAULT_HIDDEN_FIELDS,
             ),
             ssl_ca_bundle=os.environ.get("UNDERSTAND_SSL_CA_BUNDLE"),
+            retries=_parse_int(os.environ.get("UNDERSTAND_RETRIES"), 2),
         )

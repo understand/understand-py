@@ -56,3 +56,12 @@ class UnderstandConfigTest(unittest.TestCase):
 
         self.assertFalse(config.request_body_enabled)
         self.assertEqual(config.ssl_ca_bundle, "/tmp/ca.pem")
+
+    def test_retries_default_and_env_override(self):
+        self.assertEqual(UnderstandConfig().retries, 2)
+
+        with patch.dict(os.environ, {"UNDERSTAND_RETRIES": "0"}, clear=True):
+            self.assertEqual(UnderstandConfig.from_env().retries, 0)
+
+        with patch.dict(os.environ, {"UNDERSTAND_RETRIES": "not-a-number"}, clear=True):
+            self.assertEqual(UnderstandConfig.from_env().retries, 2)

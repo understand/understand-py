@@ -141,6 +141,13 @@ Environment variables:
 - `UNDERSTAND_POST_DATA` as a SDK config-parity alias for request body collection
 - `UNDERSTAND_HIDDEN_REQUEST_FIELDS`
 - `UNDERSTAND_SSL_CA_BUNDLE`
+- `UNDERSTAND_RETRIES` (default `2`)
+
+The sync handler retries temporary failures (HTTP 429, 5xx, network errors and
+timeouts) up to `retries` extra times, waiting `retry_backoff` seconds (0.5) and
+doubling, and honours the API's `Retry-After` header. Each wait is capped at
+`retry_max_delay` (2 seconds) because the sync handler blocks the caller. Other HTTP
+errors, such as an invalid token, are not retried. Set `retries=0` to disable.
 
 For browser JavaScript error tracking, use the separate `understand-js` SDK.
 
