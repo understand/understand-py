@@ -8,6 +8,7 @@ from typing import Any, Callable, Dict, Mapping, Optional
 from .collector import DataCollector
 from .config import UnderstandConfig
 from .tokens import TokenProvider
+from .trace import current_trace
 
 
 @dataclass
@@ -74,6 +75,21 @@ class FieldProvider:
 
     def get_process_identifier(self, _log: Optional[Mapping[str, Any]] = None) -> str:
         return self.get_request_id()
+
+    def get_trace_id(self, _log: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+        trace = current_trace()
+        return trace.trace_id if trace else None
+
+    def get_span_id(self, _log: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+        trace = current_trace()
+        return trace.span_id if trace else None
+
+    def get_parent_span_id(self, _log: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+        trace = current_trace()
+        return trace.parent_span_id if trace else None
+
+    def get_service_name(self, _log: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+        return self.config.service_name
 
     def get_user_id(self, _log: Optional[Mapping[str, Any]] = None) -> Optional[Any]:
         if not self.request_context:
