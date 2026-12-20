@@ -64,6 +64,8 @@ class UnderstandConfig:
     retry_max_delay: float = 2.0
     stack_trace_limit: int = 100
     ssl_ca_bundle: Optional[str] = None
+    # name of this service, shown in the request trace
+    service_name: Optional[str] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "project_root", Path(self.project_root))
@@ -93,4 +95,5 @@ class UnderstandConfig:
             ),
             ssl_ca_bundle=os.environ.get("UNDERSTAND_SSL_CA_BUNDLE"),
             retries=_parse_int(os.environ.get("UNDERSTAND_RETRIES"), 2),
+            service_name=os.environ.get("UNDERSTAND_SERVICE_NAME"),
         )

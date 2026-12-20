@@ -1,5 +1,5 @@
 import time
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Union
 
 from .collector import DataCollector
 from .config import UnderstandConfig
@@ -7,6 +7,7 @@ from .encoder import ExceptionEncoder
 from .fields import FieldProvider
 from .handlers import AsyncHandler, BaseHandler, SyncHandler
 from .tokens import TokenProvider
+from .trace import TraceContext, continue_trace, start_trace, trace_headers
 
 
 class UnderstandLogger:
@@ -65,6 +66,15 @@ class UnderstandLogger:
     def reset_context(self) -> None:
         self.field_provider.token_provider.generate()
         self.field_provider.data_collector.reset()
+        start_trace()
+
+    def continue_trace(self, source: Union[str, Mapping[Any, Any], None]) -> TraceContext:
+        """Call at the start of every request or job with its incoming headers."""
+        return continue_trace(source)
+
+    def trace_headers(self) -> Dict[str, str]:
+        """Headers to add to requests sent to your other services."""
+        return trace_headers()
 
     def exception(
         self,
@@ -87,6 +97,10 @@ class UnderstandLogger:
         return {
             "session_id": self.field_provider.get_session_id,
             "request_id": self.field_provider.get_request_id,
+            "trace_id": self.field_provider.get_trace_id,
+            "span_id": self.field_provider.get_span_id,
+            "parent_span_id": self.field_provider.get_parent_span_id,
+            "service_name": self.field_provider.get_service_name,
             "user_id": self.field_provider.get_user_id,
             "env": self.field_provider.get_environment,
             "url": self.field_provider.get_url,
@@ -100,6 +114,10 @@ class UnderstandLogger:
         return {
             "session_id": self.field_provider.get_session_id,
             "request_id": self.field_provider.get_request_id,
+            "trace_id": self.field_provider.get_trace_id,
+            "span_id": self.field_provider.get_span_id,
+            "parent_span_id": self.field_provider.get_parent_span_id,
+            "service_name": self.field_provider.get_service_name,
             "group_id": self.field_provider.get_group_id,
             "user_id": self.field_provider.get_user_id,
             "env": self.field_provider.get_environment,

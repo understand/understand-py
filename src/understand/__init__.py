@@ -7,6 +7,7 @@ from .fields import FieldProvider, RequestContext
 from .handlers import AsyncHandler, BaseHandler, CallbackHandler, SyncHandler
 from .logger import UnderstandLogger
 from .tokens import TokenProvider
+from .trace import TraceContext, continue_trace, current_trace, start_trace, trace_headers
 
 __all__ = [
     "AsyncHandler",
@@ -18,7 +19,12 @@ __all__ = [
     "RequestContext",
     "SyncHandler",
     "TokenProvider",
+    "TraceContext",
     "UnderstandConfig",
     "UnderstandLogger",
     "__version__",
+    "continue_trace",
+    "current_trace",
+    "start_trace",
+    "trace_headers",
 ]

@@ -142,6 +142,7 @@ Environment variables:
 - `UNDERSTAND_HIDDEN_REQUEST_FIELDS`
 - `UNDERSTAND_SSL_CA_BUNDLE`
 - `UNDERSTAND_RETRIES` (default `2`)
+- `UNDERSTAND_SERVICE_NAME`
 
 The sync handler retries temporary failures (HTTP 429, 5xx, network errors and
 timeouts) up to `retries` extra times, waiting `retry_backoff` seconds (0.5) and
@@ -151,10 +152,42 @@ errors, such as an invalid token, are not retried. Set `retries=0` to disable.
 
 For browser JavaScript error tracking, use the separate `understand-js` SDK.
 
+## Follow a Request Across Services
+
+When your services share a trace id, Understand.io shows everything that happened
+for one request in a single timeline, even when the services send their events to
+different projects. The id travels in the standard `traceparent` header.
+
+Call `continue_trace()` with the incoming headers at the start of **every** request,
+and add `trace_headers()` to requests sent to your own services:
+
+```python
+# Flask
+@app.before_request
+def continue_trace():
+    logger.continue_trace(request.headers)
+
+# FastAPI
+@app.middleware("http")
+async def continue_trace(request, call_next):
+    logger.continue_trace(request.headers)
+    return await call_next(request)
+
+# calling another service
+requests.get("https://pricing.example.com/price", headers=logger.trace_headers())
+```
+
+A new trace is started when the caller did not send one. Events logged before the
+first `continue_trace()` have no trace id. Traces are separate per thread and per
+asyncio task.
+
+Set `UNDERSTAND_SERVICE_NAME` (or `UnderstandConfig(service_name="pricing")`) to name
+the service in the timeline.
+
 ## Long-Running Workers
 
 For long-running workers, call `reset_context()` between jobs to regenerate the
-request token and clear collected data:
+request token, start a new trace and clear collected data:
 
 ```python
 for job in jobs:
